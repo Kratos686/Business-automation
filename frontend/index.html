@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10141e" />
+    <meta
+      name="description"
+      content="AMEERA business intelligence and automation workspace"
+    />
+    <title>AMEERA Business Intelligence &amp; Automation</title>
+  </head>
+  <body>
+    <div id="root">
+      <main aria-live="polite">
+        <p>Loading AMEERA business workspace…</p>
+      </main>
+    </div>
+    <script>
+      if (window.location.protocol === "file:") {
+        const root = document.getElementById("root");
+        root.innerHTML =
+          "<main><h1>Opening AMEERA…</h1>" +
+          "<p>Run launch_ameera.bat, then open the served application.</p>" +
+          '<a href="http://localhost:8000/">Open AMEERA</a></main>';
+        window.setTimeout(() => window.location.replace("http://localhost:8000/"), 750);
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

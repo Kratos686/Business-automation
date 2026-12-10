@@ -1,0 +1,11 @@
+memory/ameera_chats.sqlite3
+memory/ameera_chats.sqlite3-journal
+memory/business.db
+memory/business.db-journal
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+frontend/node_modules/
+frontend/dist/
