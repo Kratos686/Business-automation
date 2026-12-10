@@ -1,9 +1,11 @@
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !(init.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(`/api/v1${path}`, {
+  const response = await fetch(`${apiBaseUrl}/api/v1${path}`, {
     ...init,
     headers,
     credentials: "include",
@@ -28,9 +30,12 @@ export async function downloadReport(
   range: { start: string; end: string },
 ): Promise<void> {
   const query = new URLSearchParams(range);
-  const response = await fetch(`/api/v1/reports/summary.${format}?${query.toString()}`, {
-    credentials: "include",
-  });
+  const response = await fetch(
+    `${apiBaseUrl}/api/v1/reports/summary.${format}?${query.toString()}`,
+    {
+      credentials: "include",
+    },
+  );
   if (!response.ok) {
     const result = await response.json().catch(() => null);
     throw new Error(result?.detail ?? `Report download failed (HTTP ${response.status}).`);
