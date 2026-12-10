@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AMEERA AI assistant chat interface">
+    <meta name="theme-color" content="#f7f7f5">
+
+    <title>AMEERA AI · Legacy Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <div class="history-panel-overlay" id="history-panel-overlay"></div>
+    <aside class="history-panel" id="history-panel">
+        <div class="history-panel-header">
+            <div>
+                <h3>Conversations</h3>
+                <p>Search, rename, and revisit your chats.</p>
+            </div>
+            <button id="history-close" class="drawer-close" aria-label="Close history">×</button>
+        </div>
+        <div class="history-panel-actions">
+            <button id="new-chat" class="btn primary" type="button">New chat</button>
+        </div>
+        <label class="conversation-search-label" for="conversation-search">Search conversations</label>
+        <input id="conversation-search" class="conversation-search" type="search" placeholder="Search chats..." autocomplete="off">
+        <div class="history-panel-content" id="history-panel-content"></div>
+    </aside>
+    <aside class="drawer" id="drawer">
+        <div class="drawer-header">
+            <div>
+                <h3>AMEERA Settings</h3>
+                <p>Choose how AMEERA looks and works.</p>
+            </div>
+            <button id="drawer-close" class="drawer-close" aria-label="Close drawer">×</button>
+        </div>
+
+        <div class="drawer-panel settings-section">
+            <div class="panel-title">Appearance and model</div>
+            <label class="setting-field" for="setting-theme">
+                <span>Theme</span>
+                <select id="setting-theme">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </label>
+            <label class="setting-field" for="setting-density">
+                <span>Chat layout</span>
+                <select id="setting-density">
+                    <option value="comfortable">Comfortable</option>
+                    <option value="compact">Compact</option>
+                </select>
+            </label>
+            <label class="setting-field" for="setting-default-model">
+                <span>Default model</span>
+                <select id="setting-default-model">
+                    <option value="llama3.2:1b">Llama 3.2 · 1B (Offline)</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="drawer-panel settings-section">
+            <div class="panel-title">Voice and behavior</div>
+            <label class="setting-toggle">
+                <span>Voice recording</span>
+                <input id="setting-voice-enabled" type="checkbox">
+            </label>
+            <label class="setting-toggle">
+                <span>Hands-free voice</span>
+                <input id="setting-hands-free-enabled" type="checkbox">
+            </label>
+            <label class="setting-toggle">
+                <span>Speak voice replies</span>
+                <input id="setting-speech-output-enabled" type="checkbox">
+            </label>
+        </div>
+
+        <div class="drawer-panel settings-section">
+            <div class="panel-title">Interface visibility</div>
+            <label class="setting-toggle">
+                <span>Conversation history</span>
+                <input id="setting-history-enabled" type="checkbox">
+            </label>
+            <label class="setting-toggle">
+                <span>Prompt suggestions</span>
+                <input id="setting-prompt-shortcuts-enabled" type="checkbox">
+            </label>
+        </div>
+
+        <div class="drawer-panel settings-section">
+            <div class="panel-title">Integrations and features</div>
+            <label class="setting-toggle">
+                <span>YouTube and device commands</span>
+                <input id="setting-commands-enabled" type="checkbox">
+            </label>
+            <label class="setting-toggle">
+                <span>Image uploads</span>
+                <input id="setting-image-uploads-enabled" type="checkbox">
+            </label>
+            <label class="setting-toggle">
+                <span>Document uploads</span>
+                <input id="setting-document-uploads-enabled" type="checkbox">
+            </label>
+            <label class="setting-toggle">
+                <span>Private chats</span>
+                <input id="setting-private-chat-enabled" type="checkbox">
+            </label>
+            <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="drawer-panel settings-section">
+            <div class="panel-title">System prompt and personality</div>
+            <p class="settings-help">Changes are saved to AMEERA and guide new responses.</p>
+            <textarea id="system-prompt-editor" class="system-prompt-editor" rows="8" maxlength="20000" aria-label="AMEERA system prompt" placeholder="Loading current system prompt..."></textarea>
+            <div class="settings-actions">
+                <button id="reload-system-prompt" class="settings-button" type="button">Reload</button>
+                <button id="save-system-prompt" class="settings-button primary" type="button">Save prompt</button>
+            </div>
+            <p id="system-prompt-status" class="settings-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="drawer-panel settings-section">
+            <div class="panel-title">Project files</div>
+            <p class="settings-help">Read-only source browser. Files cannot be changed here.</p>
+            <label class="setting-field" for="project-file-select">
+                <span>Choose a file</span>
+                <select id="project-file-select">
+                    <option value="">Loading project files...</option>
+                </select>
+            </label>
+            <button id="load-project-file" class="settings-button" type="button">Preview file</button>
+            <pre id="project-file-preview" class="project-file-preview" hidden></pre>
+            <p id="project-file-status" class="settings-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="drawer-panel">
+            <div class="panel-title">Chat controls</div>
+            <button id="clear-chat" class="btn secondary">Clear chat</button>
+            <button id="reset-status" class="btn secondary">Reset status</button>
+            <button id="save-memory" class="btn secondary">Save memory</button>
+        </div>
+
+        <div class="drawer-panel" id="prompt-shortcuts-panel">
+            <div class="panel-title">Prompt shortcuts</div>
+            <div class="chips">
+                <button class="chip example-chip">Explain this code</button>
+                <button class="chip example-chip">Write a plan</button>
+                <button class="chip example-chip">Improve my text</button>
+            </div>
+        </div>
+
+        <div class="drawer-panel drawer-tip">
+            <div class="panel-title">Tip</div>
+            <p>Use Enter to send. Advanced chat history keeps context until you clear it.</p>
+        </div>
+    </aside>
+
+    <section class="chat-panel">
+        <header class="app-header">
+            <div class="brand-with-private">
+                <span class="brand-mark" aria-hidden="true">A</span>
+                <div class="brand-text">
+                    <h1>AMEERA</h1>
+                    <p>Your thoughtful AI assistant</p>
+                </div>
+                <button id="open-private" class="private-circle" aria-label="Open private chat" title="Private chat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                </button>
+            </div>
+            <div id="mini-navbar" class="mini-navbar" aria-hidden="true">
+                <div class="mini-face" aria-hidden="true">
+                    <div class="face-eyes mini-eyes">
+                        <div class="face-eye face-eye-left">
+                            <div class="face-pupil"></div>
+                        </div>
+                        <div class="face-eye face-eye-right">
+                            <div class="face-pupil"></div>
+                        </div>
+                    </div>
+                    <div class="face-mouth"></div>
+                    <div class="hands">
+                        <div class="hand">
+                            <div class="wrist"></div>
+                            <div class="palm">
+                                <div class="fingers">
+                                    <span class="finger finger-1"></span>
+                                    <span class="finger finger-2"></span>
+                                    <span class="finger finger-3"></span>
+                                    <span class="finger finger-4"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hand hand-right">
+                            <div class="wrist"></div>
+                            <div class="palm">
+                                <div class="fingers">
+                                    <span class="finger finger-1"></span>
+                                    <span class="finger finger-2"></span>
+                                    <span class="finger finger-3"></span>
+                                    <span class="finger finger-4"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mini-brand">
+                    <strong>AMEERA</strong>
+                    <span>Smart local AI assistant</span>
+                </div>
+                <div class="mini-status-group">
+                    <span class="status" id="mini-status-text">Ready to chat</span>
+                    <button id="mini-open-drawer" class="btn secondary drawer-toggle">Menu</button>
+                </div>
+            </div>
+            <div id="navbar-face" class="navbar-face" aria-hidden="true">
+                <div class="face-eyes">
+                    <div class="face-eye face-eye-left">
+                        <div class="face-pupil"></div>
+                    </div>
+                    <div class="face-eye face-eye-right">
+                        <div class="face-pupil"></div>
+                    </div>
+                </div>
+                <div class="face-mouth"></div>
+                <div class="hands">
+                    <div class="hand">
+                        <div class="wrist"></div>
+                        <div class="palm">
+                            <div class="fingers">
+                                <span class="finger finger-1"></span>
+                                <span class="finger finger-2"></span>
+                                <span class="finger finger-3"></span>
+                                <span class="finger finger-4"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hand hand-right">
+                        <div class="wrist"></div>
+                        <div class="palm">
+                            <div class="fingers">
+                                <span class="finger finger-1"></span>
+                                <span class="finger finger-2"></span>
+                                <span class="finger finger-3"></span>
+                                <span class="finger finger-4"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="typing-hint" class="typing-hint hidden" aria-hidden="true">Type Fast</div>
+            </div>
+            <div class="status-group">
+                <span class="status" id="status-text" role="status" aria-live="polite">Ready to chat</span>
+                <button id="open-history" class="btn secondary drawer-toggle" type="button" aria-label="Open chat history">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16M4 12h16M4 18.5h10"/></svg>
+                    <span>History</span>
+                </button>
+                <button id="open-drawer" class="btn secondary drawer-toggle" type="button" aria-label="Open AMEERA settings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.75v2.1m0 12.3v2.1m8.25-8.25h-2.1m-12.3 0h-2.1m14.08-5.83-1.49 1.49m-8.68 8.68-1.49 1.49m11.66 0-1.49-1.49m-8.68-8.68L4.57 6.17"/><circle cx="12" cy="12" r="4.1"/></svg>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="chat-box" class="chat-box">
+            <section class="welcome-panel" id="welcome-panel" aria-labelledby="welcome-title">
+                <span class="welcome-mark" aria-hidden="true">A</span>
+                <p class="welcome-eyebrow">YOUR PERSONAL AI ASSISTANT</p>
+                <h2 id="welcome-title">What can I help you with?</h2>
+                <p class="welcome-description">Ask a question, explore an idea, or get help with something you're working on.</p>
+                <div class="welcome-prompts" aria-label="Suggested prompts">
+                    <button class="prompt-card example-chip" type="button">Explain something complex</button>
+                    <button class="prompt-card example-chip" type="button">Help me brainstorm ideas</button>
+                    <button class="prompt-card example-chip" type="button">Improve a piece of writing</button>
+                    <button class="prompt-card example-chip" type="button">Help me debug some code</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="chat-footer">
+            <div class="chat-loader" id="chat-loader" aria-hidden="true">
+                <div class="spinner"></div>
+                <span class="loader-text">AMEERA is thinking</span>
+            </div>
+            <div class="input-group">
+                <div class="attachment-list" id="attachment-list" aria-live="polite" hidden></div>
+                <button id="attachment-menu-button" class="composer-icon-button attachment-menu-button" type="button" aria-label="Add files or folders" aria-haspopup="menu" aria-expanded="false" title="Add files or folders">
+                    <span aria-hidden="true">+</span>
+                </button>
+                <div id="attachment-menu" class="attachment-menu" role="menu" hidden>
+                    <button id="add-files-button" type="button" role="menuitem">Add files</button>
+                    <button id="add-folder-button" type="button" role="menuitem">Add folder</button>
+                </div>
+                <input id="attachment-input" type="file" accept=".pdf,.txt,.md,.csv,.json,.docx,.xlsx,.pptx,.html,.htm,.xml,.py,.js,.ts,.tsx,.jsx,.css,.java,.cs,.go,.rs,.sql,.sh,.bat,.yml,.yaml,.toml,.ini,.cfg,.log" multiple hidden>
+                <input id="folder-input" type="file" accept=".pdf,.txt,.md,.csv,.json,.docx,.xlsx,.pptx,.html,.htm,.xml,.py,.js,.ts,.tsx,.jsx,.css,.java,.cs,.go,.rs,.sql,.sh,.bat,.yml,.yaml,.toml,.ini,.cfg,.log" webkitdirectory multiple hidden>
+                <textarea id="user-input" placeholder="Message AMEERA..." autocomplete="off" rows="1" aria-label="Message AMEERA"></textarea>
+                <div class="composer-actions">
+                    <select id="model-select" class="model-select" aria-label="Choose model">
+                        <option value="llama3.2:1b">Llama 3.2 · 1B (Offline)</option>
+                    </select>
+                    <button id="dictation-btn" class="composer-icon-button" type="button" title="Dictate a message" aria-label="Dictate a message" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg>
+                    </button>
+                    <button id="send" class="composer-icon-button send-button" type="button" aria-label="Send message" title="Send message" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+                    </button>
+                    <button id="voice-mode" class="composer-icon-button voice-mode-toggle" type="button" aria-pressed="false" title="Start voice mode" aria-label="Start voice mode">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg>
+                    </button>
+                </div>
+            </div>
+            <p class="composer-note">AMEERA can make mistakes. Please verify important information.</p>
+        </footer>
+    </section>
+
+    <div id="voice-mode-overlay" class="voice-mode-overlay" role="dialog" aria-modal="true" aria-labelledby="voice-mode-title" hidden>
+        <button id="voice-mode-close" class="voice-mode-close" type="button" aria-label="Close voice mode">×</button>
+        <div class="voice-mode-content">
+            <p class="voice-mode-eyebrow">AMEERA VOICE</p>
+            <h2 id="voice-mode-title">Voice mode</h2>
+            <div class="voice-orb" id="voice-orb" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </div>
+            <p id="voice-mode-status" class="voice-mode-status" aria-live="polite">Starting microphone…</p>
+            <p id="voice-mode-transcript" class="voice-mode-transcript">Speak naturally. AMEERA will reply aloud.</p>
+            <button id="voice-mode-end" class="voice-mode-end" type="button">
+                <span aria-hidden="true">■</span> End voice mode
+            </button>
+        </div>
+    </div>
+
+    <!-- Private chat overlay (ephemeral) -->
+    <div class="private-chat-overlay" id="private-chat-overlay"></div>
+    <aside class="private-chat-panel" id="private-chat">
+        <div class="private-chat-header">
+            <div>
+                <h3>Private Chat</h3>
+                <p>This chat is ephemeral and will not be saved.</p>
+            </div>
+            <button id="private-close" class="drawer-close" aria-label="Close private chat">×</button>
+        </div>
+        <main id="private-chat-box" class="chat-box private-chat-box"></main>
+        <footer class="chat-footer private-chat-footer">
+            <div class="input-group">
+                <textarea id="private-user-input" placeholder="Type your private message..." autocomplete="off" rows="1"></textarea>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button id="private-image-btn" class="btn secondary" title="Upload image">📷</button>
+                    <input id="private-image-input" type="file" accept="image/*" style="display:none" />
+                    <button id="private-record-btn" class="btn secondary" title="Record voice">🎤</button>
+                    <button id="private-send" class="btn primary">Send</button>
+                </div>
+            </div>
+        </footer>
+    </aside>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
