@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: ameera-business-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-business.txt
+    startCommand: python -m alembic upgrade head && python -m uvicorn business_api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /_health
+    autoDeploy: true
+    envVars:
+      - key: AMEERA_ENVIRONMENT
+        value: production
+      - key: AMEERA_DATABASE_URL
+        fromDatabase:
+          name: ameera-business-db
+          property: connectionString
+      - key: AMEERA_JWT_SECRET_KEY
+        generateValue: true
+      - key: AMEERA_COOKIE_SECURE
+        value: "true"
+      - key: AMEERA_COOKIE_SAMESITE
+        value: none
+      - key: AMEERA_CORS_ORIGINS
+        value: https://kratos686.github.io
+
+databases:
+  - name: ameera-business-db
+    databaseName: ameera_business
+    user: ameera
+    plan: free

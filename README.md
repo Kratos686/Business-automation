@@ -8,6 +8,10 @@ GitHub Pages only hosts static frontend files. It cannot run the FastAPI backend
 
 For a separately hosted backend, set `AMEERA_CORS_ORIGINS=https://kratos686.github.io`, `AMEERA_COOKIE_SECURE=true`, and `AMEERA_COOKIE_SAMESITE=none`. Use a persistent `AMEERA_JWT_SECRET_KEY` and PostgreSQL for production.
 
+## Render deployment
+
+The repository includes `render.yaml` for a Render Blueprint. It creates the FastAPI web service and PostgreSQL database, applies migrations, and configures cross-origin cookies for GitHub Pages. Deploy it from the Render dashboard using the repository URL.
+
 AMEERA combines the existing local Ollama assistant with a separate, tenant-scoped business platform. The legacy assistant remains available on port `5000`; the React business interface and FastAPI API run on port `8000`.
 
 ## Local startup
