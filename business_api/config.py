@@ -25,6 +25,11 @@ COOKIE_SECURE = os.getenv(
     "AMEERA_COOKIE_SECURE",
     "true" if ENVIRONMENT == "production" else "false",
 ).lower() == "true"
+COOKIE_SAMESITE = os.getenv("AMEERA_COOKIE_SAMESITE", "lax").lower()
+if COOKIE_SAMESITE not in {"lax", "strict", "none"}:
+    raise RuntimeError("AMEERA_COOKIE_SAMESITE must be lax, strict, or none.")
+if COOKIE_SAMESITE == "none" and not COOKIE_SECURE:
+    raise RuntimeError("AMEERA_COOKIE_SECURE=true is required when SameSite=None.")
 CORS_DEFAULT = "" if ENVIRONMENT == "production" else (
     "http://localhost:5173,http://localhost:8000"
 )

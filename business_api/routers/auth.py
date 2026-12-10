@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from business_api.config import ACCESS_TOKEN_MINUTES, COOKIE_SECURE
+from business_api.config import ACCESS_TOKEN_MINUTES, COOKIE_SAMESITE, COOKIE_SECURE
 from business_api.database import get_db, set_tenant_context
 from business_api.dependencies import current_user
 from business_api.models import AutomationSetting, Business, User, new_id
@@ -24,7 +24,7 @@ def _set_session_cookie(response: Response, user_id: str) -> None:
         max_age=ACCESS_TOKEN_MINUTES * 60,
         httponly=True,
         secure=COOKIE_SECURE,
-        samesite="lax",
+        samesite=COOKIE_SAMESITE,
         path="/",
     )
 
@@ -100,7 +100,13 @@ def logout(
 ):
     record_audit(session, user, "signed_out", "user", user.id)
     session.commit()
-    response.delete_cookie(COOKIE_NAME, path="/", httponly=True, secure=COOKIE_SECURE, samesite="lax")
+    response.delete_cookie(
+        COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite=COOKIE_SAMESITE,
+    )
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 

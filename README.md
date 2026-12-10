@@ -6,6 +6,8 @@ The repository includes a GitHub Actions workflow that builds the React frontend
 
 GitHub Pages only hosts static frontend files. It cannot run the FastAPI backend or SQLite/PostgreSQL database. Deploy the backend separately and set the repository variable `VITE_API_BASE_URL` to its public HTTPS origin before running the Pages workflow. Without that variable, the frontend uses same-origin `/api/v1` requests and will not authenticate or save records on GitHub Pages.
 
+For a separately hosted backend, set `AMEERA_CORS_ORIGINS=https://kratos686.github.io`, `AMEERA_COOKIE_SECURE=true`, and `AMEERA_COOKIE_SAMESITE=none`. Use a persistent `AMEERA_JWT_SECRET_KEY` and PostgreSQL for production.
+
 AMEERA combines the existing local Ollama assistant with a separate, tenant-scoped business platform. The legacy assistant remains available on port `5000`; the React business interface and FastAPI API run on port `8000`.
 
 ## Local startup
